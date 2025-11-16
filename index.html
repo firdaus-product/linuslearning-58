@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ms-MY">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kemahiran Pemulihan: Operasi Tolak (Mengumpul Semula)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { box-sizing: border-box; }
+    .activity-card { min-height: 400px; }
+    .number-card { transition: all .3s ease; cursor: pointer; }
+    .number-card:hover { transform: scale(1.05); }
+
+    /* Gaya untuk Blok (Aktiviti 1 & 2) */
+    .block-ratus, .block-puluh, .block-sa {
+      border: 1px solid #999;
+      background-color: #eee;
+      display: inline-block;
+      margin: 2px;
+    }
+    .block-ratus { width: 100px; height: 100px; background-color: #fca5a5; border-color: #ef4444; }
+    .block-puluh { width: 10px; height: 100px; background-color: #86efac; border-color: #22c55e; }
+    .block-sa { width: 10px; height: 10px; background-color: #93c5fd; border-color: #3b82f6; }
+    .block-area { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 5px; min-height: 110px; padding: 10px; border-radius: 8px; background: #f9f9f9; }
+
+    /* === PEMBETULAN CSS DI SINI === */
+    /* Gaya untuk Bentuk Lazim (Aktiviti 3-5) */
+    .alg-grid {
+      display: grid;
+      /* DITUKAR: Menjadi 4 lajur (Simbol, Ra, Pu, Sa) */
+      grid-template-columns: 40px repeat(3, 70px);
+      justify-content: center;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 2.5rem;
+      font-weight: bold;
+      text-align: right;
+      line-height: 1;
+    }
+    .alg-num {
+      padding: 10px;
+      min-height: 60px;
+      position: relative;
+    }
+    .alg-num-potong {
+      position: absolute;
+      top: 5px;
+      left: 10px;
+      color: #ef4444;
+      font-size: 1.5rem;
+      text-decoration: line-through;
+    }
+    .alg-num-pinjam {
+      position: absolute;
+      top: 5px;
+      left: 30px;
+      color: #22c55e;
+      font-size: 1.5rem;
+    }
+    .alg-hasil {
+      border-top: 3px solid #333;
+      padding: 10px;
+      min-height: 60px;
+      color: #059669; /* Warna jawapan */
+    }
+    .alg-label {
+      font-size: 1rem;
+      color: #777;
+      text-align: center;
+      /* Ditambah: untuk selarikan dengan nombor */
+      padding-top: 1.25rem; 
+      font-weight: normal;
+      font-family: sans-serif;
+    }
+    .alg-symbol {
+      text-align: center;
+      font-size: 2rem;
+      padding-top: 15px;
+    }
+    
+    /* Animasi */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .8; transform: scale(1.1); }
+    }
+    .pulse { animation: pulse 1.5s infinite; cursor: pointer; background-color: #fff7d6; border-radius: 8px; }
+    
+    @keyframes shake {
+      0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); } 100% { transform: translateX(0); }
+    }
+    .shake { animation: shake 0.5s ease; }
+    
+  </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-50 to-teal-50 min-h-full">
+
+  <div class="bg-cyan-100 border-b-4 border-cyan-300 p-4 shadow-sm sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">📚</span>
+        <span id="info-text" class="text-lg font-semibold text-gray-800">
+          Pilih aktiviti untuk mula belajar operasi tolak!
+        </span>
+      </div>
+      <button id="speak-btn"
+              class="bg-cyan-300 hover:bg-cyan-400 text-cyan-800 font-bold py-2 px-4 rounded-full text-xl transition-colors duration-200"
+              onclick="speakInfo()">
+        🔊
+      </button>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto p-6">
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 activity-card flex items-center justify-center">
+      <div id="activity-content" class="text-center w-full">
+        <div class="py-16">
+          <div class="text-6xl mb-4">➖</div>
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            Kemahiran Pemulihan: Operasi Tolak (Mengumpul Semula)
+          </h2>
+          <p class="text-xl text-gray-600 mb-8">
+            Jom teroka cara meminjam nombor dalam operasi tolak.
+          </p>
+          <div class="text-4xl">👇</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Pilih Aktiviti</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+        <button onclick="loadActivity(1)"
+                class="bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-colors duration-200">
+          1. 📦 Pecah Puluh
+        </button>
+        <button onclick="loadActivity(2)"
+                class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-lg text-lg transition-colors duration-200">
+          2. 📦 Pecah Ratus
+        </button>
+        <button onclick="loadActivity(3)"
+                class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-colors duration-200">
+          3. ✏️ Pinjam Sa (42-7)
+        </button>
+        <button onclick="loadActivity(4)"
+                class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-lg text-lg transition-colors duration-200">
+          4. ✏️ Pinjam Puluh (340-60)
+        </button>
+        <button onclick="loadActivity(5)"
+                class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-lg text-lg transition-colors duration-200">
+          5. ✏️ Latihan Penuh (741-263)
+        </button>
+      </div>
+
+      <div class="flex justify-center gap-4">
+        <button onclick="clearActivity()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg text-lg transition-colors duration-200">
+          🧹 Bersih
+        </button>
+        <button onclick="nextActivity()" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg text-lg transition-colors duration-200">
+          ➡️ Seterusnya
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+    let currentActivity = 0;
+    let ttsEnabled = false;
+    let currentInfo = "Pilih aktiviti untuk mula belajar operasi tolak!";
+    
+    function speak(text) {
+      if (!ttsEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      setTimeout(() => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ms-MY';
+        u.rate = 0.9; u.pitch = 1.05;
+        const voices = window.speechSynthesis.getVoices();
+        const ms = voices.find(v => v.lang === 'ms-MY' || v.lang?.startsWith('ms'));
+        if (ms) u.voice = ms;
+        window.speechSynthesis.speak(u);
+      }, 100);
+    }
+    function setInfo(text) { currentInfo = text; document.getElementById('info-text').textContent = text; }
+    function speakInfo() {
+      if (!ttsEnabled) {
+        ttsEnabled = true;
+        const btn = document.getElementById('speak-btn');
+        btn.classList.add('bg-green-300', 'hover:bg-green-400');
+        btn.classList.remove('bg-cyan-300', 'hover:bg-cyan-400');
+      }
+      speak(currentInfo);
+    }
+    
+    function shakeElement(el) {
+      if (el) {
+        el.classList.add('shake');
+        setTimeout(() => el.classList.remove('shake'), 500);
+      }
+    }
+
+    /* ====== Router ====== */
+    function loadActivity(n) {
+      currentActivity = n;
+      const content = document.getElementById('activity-content');
+      if (n === 1) return loadPecahPuluh(content);
+      if (n === 2) return loadPecahRatus(content);
+      if (n === 3) return loadAlgorithm(content, 'pinjam-sa');
+      if (n === 4) return loadAlgorithm(content, 'pinjam-puluh');
+      if (n === 5) return loadAlgorithm(content, 'penuh');
+    }
+
+    /* ====== Aktiviti 1: Pecah Puluh ====== */
+    function loadPecahPuluh(content) {
+      setInfo("Jom lihat apa jadi bila 1 Puluh ditukar ke Sa. Tekan butang 'Tukar'.");
+      content.innerHTML = `
+        <h3 class="text-2xl font-bold text-cyan-600 mb-6">📦 Konsep 1: Pecah Puluh</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-6">
+          <div class="border-2 border-gray-300 rounded-lg p-4">
+            <h4 class="text-lg font-semibold mb-2">SEBELUM (Contoh: 41)</h4>
+            <div class="text-2xl font-bold mb-2">4 Puluh, 1 Sa</div>
+            <div class="block-area">
+              ${'<div class="block-puluh"></div>'.repeat(4)}
+            </div>
+            <div class="block-area">
+              ${'<div class="block-sa"></div>'.repeat(1)}
+            </div>
+          </div>
+          <div class="text-center">
+            <button class="bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 px-5 rounded-lg text-xl"
+                    onclick="doPecahPuluh()">
+              Tukar 1 Puluh ➡️
+            </button>
+          </div>
+          <div id="pecah-puluh-hasil" class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50 opacity-0 transition-opacity duration-500">
+            <h4 class="text-lg font-semibold mb-2">SELEPAS</h4>
+            <div class="text-2xl font-bold mb-2">3 Puluh, 11 Sa</div>
+            <div class="block-area">
+              ${'<div class="block-puluh"></div>'.repeat(3)}
+            </div>
+            <div class="block-area">
+              ${'<div class="block-sa"></div>'.repeat(11)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function doPecahPuluh() {
+      const hasil = document.getElementById('pecah-puluh-hasil');
+      if (hasil) {
+        hasil.classList.remove('opacity-0');
+        const msg = "Bagus! 4 Puluh 1 Sa adalah sama nilai dengan 3 Puluh 11 Sa.";
+        setInfo(msg);
+        speak(msg);
+      }
+    }
+
+    /* ====== Aktiviti 2: Pecah Ratus ====== */
+    function loadPecahRatus(content) {
+      setInfo("Sekarang, jom tukar 1 Ratus ke Puluh. Tekan butang 'Tukar'.");
+      content.innerHTML = `
+        <h3 class="text-2xl font-bold text-cyan-700 mb-6">📦 Konsep 2: Pecah Ratus</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-6">
+          <div class="border-2 border-gray-300 rounded-lg p-4">
+            <h4 class="text-lg font-semibold mb-2">SEBELUM (Contoh: 340)</h4>
+            <div class="text-2xl font-bold mb-2">3 Ratus, 4 Puluh</div>
+            <div class="block-area">
+              ${'<div class="block-ratus"></div>'.repeat(3)}
+            </div>
+            <div class="block-area">
+              ${'<div class="block-puluh"></div>'.repeat(4)}
+            </div>
+          </div>
+          <div class="text-center">
+            <button class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-5 rounded-lg text-xl"
+                    onclick="doPecahRatus()">
+              Tukar 1 Ratus ➡️
+            </button>
+          </div>
+          <div id="pecah-ratus-hasil" class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50 opacity-0 transition-opacity duration-500">
+            <h4 class="text-lg font-semibold mb-2">SELEPAS</h4>
+            <div class="text-2xl font-bold mb-2">2 Ratus, 14 Puluh</div>
+            <div class="block-area">
+              ${'<div class="block-ratus"></div>'.repeat(2)}
+            </div>
+            <div class="block-area">
+              ${'<div class="block-puluh"></div>'.repeat(14)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function doPecahRatus() {
+      const hasil = document.getElementById('pecah-ratus-hasil');
+      if (hasil) {
+        hasil.classList.remove('opacity-0');
+        const msg = "Hebat! 3 Ratus 4 Puluh adalah sama nilai dengan 2 Ratus 14 Puluh.";
+        setInfo(msg);
+        speak(msg);
+      }
+    }
+    
+    /* ====== Aktiviti 3, 4, 5: Algoritma Dibimbing ====== */
+    
+    const problems = {
+      'pinjam-sa': {
+        title: "✏️ Bimbingan 1: Pinjam dari Puluh (42 - 7)",
+        color: "teal-500",
+        numA: [null, 4, 2], numB: [null, null, 7],
+        steps: [
+          { info: "2 tidak boleh tolak 7. Kita perlu pinjam. Klik nombor '4' (Puluh).", target: 'p-a', nextState: 1 },
+          { info: "Bagus! '4' jadi '3', dan '2' jadi '12'. Sekarang, klik '12' untuk tolak 7.", target: 's-a', nextState: 2 },
+          { info: "Hebat! 12 - 7 = 5. Klik '3' (Puluh) untuk bawa ke bawah.", target: 'p-a', nextState: 3 },
+          { info: "Syabas! 42 - 7 = 35. Tekan 'Seterusnya' untuk aktiviti lain.", target: null, nextState: 4 }
+        ]
+      },
+      'pinjam-puluh': {
+        title: "✏️ Bimbingan 2: Pinjam dari Ratus (340 - 60)",
+        color: "teal-600",
+        numA: [3, 4, 0], numB: [null, 6, 0],
+        steps: [
+          { info: "Mula dari Sa. 0 - 0 = 0. Klik '0' (Sa) untuk selesaikan.", target: 's-a', nextState: 1 },
+          { info: "Betul. Sekarang ke Puluh. 4 tidak boleh tolak 6. Klik '3' (Ratus) untuk pinjam.", target: 'r-a', nextState: 2 },
+          { info: "Bagus! '3' jadi '2', dan '4' jadi '14'. Klik '14' untuk tolak 6.", target: 'p-a', nextState: 3 },
+          { info: "Hebat! 14 - 6 = 8. Klik '2' (Ratus) untuk bawa ke bawah.", target: 'r-a', nextState: 4 },
+          { info: "Syabas! 340 - 60 = 280. Tekan 'Seterusnya'.", target: null, nextState: 5 }
+        ]
+      },
+      'penuh': {
+        title: "✏️ Latihan Penuh: 741 - 263",
+        color: "emerald-500",
+        numA: [7, 4, 1], numB: [2, 6, 3],
+        steps: [
+          { info: "Mula dari Sa. 1 tidak boleh tolak 3. Klik '4' (Puluh) untuk pinjam.", target: 'p-a', nextState: 1 },
+          { info: "Bagus! '4' jadi '3', dan '1' jadi '11'. Klik '11' untuk tolak 3.", target: 's-a', nextState: 2 },
+          { info: "Hebat! 11 - 3 = 8. Sekarang ke Puluh. 3 tidak boleh tolak 6. Klik '7' (Ratus) untuk pinjam.", target: 'r-a', nextState: 3 },
+          { info: "Bagus! '7' jadi '6', dan '3' jadi '13'. Klik '13' untuk tolak 6.", target: 'p-a', nextState: 4 },
+          { info: "Hebat! 13 - 6 = 7. Akhir sekali, Ratus. Klik '6' untuk tolak 2.", target: 'r-a', nextState: 5 },
+          { info: "Syabas! 741 - 263 = 478. Anda memang hebat!", target: null, nextState: 6 }
+        ]
+      }
+    };
+    
+    function loadAlgorithm(content, type) {
+      const p = problems[type];
+      setInfo(p.steps[0].info);
+      
+      // === PEMBETULAN HTML DI SINI (Grid 4 Lajur) ===
+      content.innerHTML = `
+        <h3 class="text-2xl font-bold text-${p.color} mb-6">${p.title}</h3>
+        <div id="alg-container" data-type="${type}" data-state="0">
+          <div class="alg-grid">
+            <div class="alg-label"></div>
+            <div class="alg-label">Ra</div>
+            <div class="alg-label">Pu</div>
+            <div class="alg-label">Sa</div>
+            
+            <div class="alg-num"></div>
+            <div class="alg-num" id="r-a">${p.numA[0] ?? ''}</div>
+            <div class="alg-num" id="p-a">${p.numA[1] ?? ''}</div>
+            <div class="alg-num" id="s-a">${p.numA[2] ?? ''}</div>
+            
+            <div class="alg-symbol">−</div>
+            <div class="alg-num" id="r-b">${p.numB[0] ?? ''}</div>
+            <div class="alg-num" id="p-b">${p.numB[1] ?? ''}</div>
+            <div class="alg-num" id="s-b">${p.numB[2] ?? ''}</div>
+
+            <div class="alg-hasil"></div>
+            <div class="alg-hasil" id="r-h"></div>
+            <div class="alg-hasil" id="p-h"></div>
+            <div class="alg-hasil" id="s-h"></div>
+          </div>
+        </div>
+      `;
+      setupAlgClick(type);
+    }
+    
+    function setupAlgClick(type) {
+      const p = problems[type];
+      const container = document.getElementById('alg-container');
+      const step = p.steps[0];
+      
+      const firstTarget = document.getElementById(step.target);
+      if (firstTarget) {
+        firstTarget.classList.add('pulse');
+        firstTarget.onclick = () => algStep(type);
+      }
+    }
+    
+    function algStep(type) {
+      const p = problems[type];
+      const container = document.getElementById('alg-container');
+      let state = parseInt(container.dataset.state);
+      
+      const currentStep = p.steps[state];
+      const currentState = state;
+      const nextState = currentStep.nextState;
+      
+      const oldTarget = document.getElementById(currentStep.target);
+      if (oldTarget) {
+        oldTarget.classList.remove('pulse');
+        oldTarget.onclick = null;
+      }
+      
+      // === PEMBETULAN JAVASCRIPT DI SINI ===
+      // (Menggunakan `+ p.numA[x]` dan bukannya `...${p.numA[x]}`)
+      
+      switch(type) {
+        case 'pinjam-sa':
+          if (currentState === 0) { // Klik 4
+            document.getElementById('p-a').innerHTML = '<span class="alg-num-potong">4</span><span class="alg-num-pinjam">3</span>';
+            // DIBETULKAN:
+            document.getElementById('s-a').innerHTML = '<span class="alg-num-pinjam">1</span>' + p.numA[2]; // Menjadi '12'
+          } else if (currentState === 1) { // Klik 12
+            document.getElementById('s-h').textContent = '5';
+          } else if (currentState === 2) { // Klik 3
+            document.getElementById('p-h').textContent = '3';
+          }
+          break;
+        case 'pinjam-puluh':
+          if (currentState === 0) { // Klik 0 (Sa)
+            document.getElementById('s-h').textContent = '0';
+          } else if (currentState === 1) { // Klik 3 (Ratus)
+            document.getElementById('r-a').innerHTML = '<span class="alg-num-potong">3</span><span class="alg-num-pinjam">2</span>';
+            // DIBETULKAN:
+            document.getElementById('p-a').innerHTML = '<span class="alg-num-pinjam">1</span>' + p.numA[1]; // Menjadi '14'
+          } else if (currentState === 2) { // Klik 14
+            document.getElementById('p-h').textContent = '8';
+          } else if (currentState === 3) { // Klik 2 (Ratus)
+            document.getElementById('r-h').textContent = '2';
+          }
+          break;
+        case 'penuh':
+          if (currentState === 0) { // Klik 4 (Puluh)
+            document.getElementById('p-a').innerHTML = '<span class="alg-num-potong">4</span><span class="alg-num-pinjam">3</span>';
+            // DIBETULKAN:
+            document.getElementById('s-a').innerHTML = '<span class="alg-num-pinjam">1</span>' + p.numA[2]; // Menjadi '11'
+          } else if (currentState === 1) { // Klik 11 (Sa)
+            document.getElementById('s-h').textContent = '8';
+          } else if (currentState === 2) { // Klik 7 (Ratus)
+            document.getElementById('r-a').innerHTML = '<span class="alg-num-potong">7</span><span class="alg-num-pinjam">6</span>';
+            // DIBETULKAN (LOGIK): Memaparkan '3' yang dipotong, bukan '4'
+            document.getElementById('p-a').innerHTML = '<span class="alg-num-potong">4</span><span class="alg-num-potong" style="left:25px; top:5px;">3</span><span class="alg-num-pinjam">13</span>';
+          } else if (currentState === 3) { // Klik 13 (Puluh)
+            document.getElementById('p-h').textContent = '7';
+          } else if (currentState === 4) { // Klik 6 (Ratus)
+            document.getElementById('r-h').textContent = '4';
+          }
+          break;
+      }
+
+      container.dataset.state = nextState;
+      if (nextState >= p.steps.length) return; // Selesai
+      
+      const nextStep = p.steps[nextState];
+      setInfo(nextStep.info);
+      speak(nextStep.info);
+      
+      const nextTargetEl = document.getElementById(nextStep.target);
+      if (nextTargetEl) {
+        nextTargetEl.classList.add('pulse');
+        nextTargetEl.onclick = () => algStep(type);
+      }
+    }
+
+
+    /* ====== Kawalan Umum ====== */
+    function clearActivity() {
+      currentActivity = 0;
+      document.getElementById('activity-content').innerHTML = `
+        <div class="text-center py-16">
+          <div class="text-6xl mb-4">➖</div>
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">Kemahiran Pemulihan: Operasi Tolak (Mengumpul Semula)</h2>
+          <p class="text-xl text-gray-600 mb-8">Jom teroka cara meminjam nombor dalam operasi tolak.</p>
+          <div class="text-4xl">👇</div>
+        </div>
+      `;
+      setInfo("Pilih aktiviti untuk mula belajar operasi tolak!");
+    }
+    
+    function nextActivity() {
+      if (currentActivity === 0) return loadActivity(1);
+      if (currentActivity < 5) return loadActivity(currentActivity + 1);
+      return loadActivity(1);
+    }
+
+    if ('speechSynthesis' in window) {
+      setInterval(() => { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); }, 1000);
+    }
+  </script>
+</body>
+</html>
